@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ngọc Rồng Offline — Web Edition (Nro-Offline_src)</title>
+  <meta name="description" content="Phiên bản Web tương tác chạy dữ liệu thật từ Nro-Offline_src (149 bản đồ, 67 Boss, 2.033 vật phẩm, 15 cửa hàng, 33 nhiệm vụ chính, Đệ tử & Rồng Thần)." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f59e0b' stroke='%23b45309' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-size='28' fill='%23991b1b'%3E%E2%98%85%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-panel">
+      <div class="dragon-orb" aria-hidden="true"><span>★</span></div>
+      <h1>Ngọc Rồng Offline — Web Edition</h1>
+      <p id="loading-status">Đang tải dữ liệu từ mad.sql, BossesData &amp; tài nguyên ảnh...</p>
+      <div class="progress-track">
+        <div id="loading-bar" class="progress-fill" style="width: 8%"></div>
+      </div>
+      <div id="loading-sub" class="loading-sub">0%</div>
+    </div>
+  </div>
+
+  <div id="create-screen" class="create-screen hidden">
+    <div class="create-card">
+      <header class="create-header">
+        <div class="brand-mark">
+          <div class="dragon-orb small" aria-hidden="true"><span>★</span></div>
+          <div>
+            <h2>Tạo Chiến Binh Ngọc Rồng</h2>
+            <p class="subtitle">Dữ liệu đồng bộ từ <code>mad.sql</code> &amp; <code>mad.jar</code> (149 Map • 67 Boss • 2.033 Vật phẩm)</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="create-body">
+        <div class="create-preview-col">
+          <canvas id="preview-canvas" width="160" height="170"></canvas>
+          <div id="preview-planet-desc" class="preview-caption">Hành tinh Trái Đất: Tốc độ &amp; Kamejoko cân bằng, có Thái Dương Hạ San làm choáng.</div>
+        </div>
+
+        <div class="create-form-col">
+          <label class="field-label" for="char-name-input">Tên nhân vật (4–14 ký tự)</label>
+          <input id="char-name-input" class="text-input" type="text" maxlength="14" value="Kakarot" placeholder="Nhập tên chiến binh..." />
+
+          <div class="field-label">Chọn Hành Tinh</div>
+          <div id="planet-picker" class="planet-grid">
+            <button type="button" class="planet-btn active" data-planet="0">
+              <strong>Trái Đất</strong>
+              <span>Làng Aru • Kamejoko</span>
+            </button>
+            <button type="button" class="planet-btn" data-planet="1">
+              <strong>Namếc</strong>
+              <span>Làng Mori • Trị thương</span>
+            </button>
+            <button type="button" class="planet-btn" data-planet="2">
+              <strong>Xayda</strong>
+              <span>Làng Kakarot • Biến Khỉ</span>
+            </button>
+          </div>
+
+          <div class="field-label">Kiểu tóc khởi đầu</div>
+          <div id="hair-picker" class="hair-row"></div>
+
+          <div class="create-actions">
+            <button id="btn-start-new" type="button" class="btn-primary">Bắt đầu phiêu lưu</button>
+            <button id="btn-continue-save" type="button" class="btn-secondary hidden">Tiếp tục bản lưu</button>
+            <label class="btn-ghost" for="import-save-start">
+              Nhập file Save
+              <input id="import-save-start" type="file" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main id="game-stage" class="game-stage hidden">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top HUD -->
+    <div id="hud-top" class="hud-top">
+      <section class="player-card" aria-label="Thông tin nhân vật">
+        <div class="avatar-frame">
+          <canvas id="hud-avatar-canvas" width="48" height="48"></canvas>
+          <span id="hud-planet-tag" class="planet-pill">TĐ</span>
+        </div>
+        <div class="player-stats-col">
+          <div class="player-name-row">
+            <strong id="hud-name">Chiến binh</strong>
+            <span id="hud-caption" class="rank-badge">Tân thủ</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-tag hp">HP</span>
+            <div class="stat-bar">
+              <div id="hud-hp-fill" class="stat-fill hp"></div>
+              <span id="hud-hp-text" class="stat-text">100/100</span>
+            </div>
+          </div>
+          <div class="bar-row">
+            <span class="bar-tag ki">KI</span>
+            <div class="stat-bar">
+              <div id="hud-ki-fill" class="stat-fill ki"></div>
+              <span id="hud-ki-text" class="stat-text">100/100</span>
+            </div>
+          </div>
+          <div class="meta-row">
+            <span title="Sức mạnh">SM: <b id="hud-power">2.000</b></span>
+            <span title="Tiềm năng">TN: <b id="hud-tn">2.000</b></span>
+            <span class="cur-gold" title="Vàng">Vàng: <b id="hud-gold">0</b></span>
+            <span class="cur-gem" title="Ngọc xanh">Ngọc: <b id="hud-gem">0</b></span>
+            <span class="cur-ruby" title="Hồng ngọc">HN: <b id="hud-ruby">0</b></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="world-strip" aria-label="Bản đồ và nhiệm vụ">
+        <div class="map-banner">
+          <button id="btn-map-quick" type="button" class="map-pill" title="Mở danh sách 149 bản đồ (M)">
+            <span id="hud-map-name">Làng Aru [0]</span>
+            <span id="hud-zone-badge" class="zone-tag">Khu 0</span>
+          </button>
+          <button id="btn-task-go" type="button" class="task-pill" title="Xem chi tiết hoặc tới bản đồ nhiệm vụ">
+            <span class="task-kicker">NV:</span>
+            <span id="hud-task-text">Đang tải...</span>
+          </button>
+        </div>
+        <button id="boss-ticker" type="button" class="boss-ticker hidden" title="Bấm để xem Boss đang xuất hiện">
+          <span class="boss-dot">BOSS</span>
+          <span id="boss-ticker-text"></span>
+        </button>
+      </section>
+
+      <nav class="menu-rail" aria-label="Menu chức năng">
+        <button type="button" class="nav-btn" data-modal="bag" title="Hành trang & Trang bị (B)">Hành trang</button>
+        <button type="button" class="nav-btn" data-modal="skills" title="Kỹ năng & Tiềm năng (K)">Kỹ năng</button>
+        <button type="button" class="nav-btn" data-modal="tasks" title="Nhiệm vụ chính & phụ (J)">Nhiệm vụ</button>
+        <button type="button" class="nav-btn" data-modal="pet" title="Đệ tử & Bông tai Porata (P)">Đệ tử</button>
+        <button type="button" class="nav-btn" data-modal="shops" title="15 Cửa hàng trong game">Cửa hàng</button>
+        <button type="button" class="nav-btn" data-modal="maps" title="Bản đồ 149 khu vực (M)">Bản đồ</button>
+        <button type="button" class="nav-btn" data-modal="bosses" title="Săn 67 Boss">Boss</button>
+        <button type="button" class="nav-btn" data-modal="arena" title="Võ đài đấu Bot & Rồng Thần">Võ đài</button>
+        <button type="button" class="nav-btn accent" data-modal="admin" title="Menu quản trị MAD (chat: mad)">MAD Admin</button>
+        <button type="button" class="nav-btn" data-modal="settings" title="Lưu dữ liệu & Điều khiển">Lưu</button>
+      </nav>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-feed" class="toast-feed" aria-live="polite"></div>
+
+    <!-- Bottom HUD -->
+    <div id="hud-bottom" class="hud-bottom">
+      <!-- Mobile Touch Left -->
+      <div id="touch-left" class="touch-pad">
+        <div class="dpad-row">
+          <button type="button" class="touch-btn" data-key="ArrowLeft" aria-label="Sang trái">◀</button>
+          <button type="button" class="touch-btn fly" data-key="ArrowUp" aria-label="Bay lên">▲</button>
+          <button type="button" class="touch-btn" data-key="ArrowRight" aria-label="Sang phải">▶</button>
+        </div>
+        <div class="dpad-row">
+          <button type="button" class="touch-btn" data-key="ArrowDown" aria-label="Hạ xuống">▼</button>
+        </div>
+      </div>
+
+      <!-- Center Skill Bar + Chat -->
+      <div class="center-console">
+        <div id="skill-bar" class="skill-bar">
+          <div id="skill-slots" class="skill-slots"></div>
+          <button id="btn-bean" type="button" class="util-slot bean" title="Ăn Đậu Thần (E gần cây / F ăn đậu)">
+            <span class="util-label">Đậu</span>
+            <span id="hud-bean-count" class="util-count">5</span>
+          </button>
+          <button id="btn-charge" type="button" class="util-slot charge" title="Tụ KI hồi phục (Q)">
+            <span class="util-label">Tụ KI</span>
+            <span class="key-cap">Q</span>
+          </button>
+          <button id="btn-interact" type="button" class="util-slot interact" title="Nói chuyện NPC / Nhặt đồ / Qua cổng (E)">
+            <span class="util-label">Tương tác</span>
+            <span class="key-cap">E</span>
+          </button>
+          <button id="btn-dragon" type="button" class="util-slot dragon hidden" title="Gọi Rồng Thần (đủ 7 viên Ngọc Rồng)">
+            <span class="util-label">Rồng</span>
+            <span class="key-cap">7★</span>
+          </button>
+        </div>
+
+        <form id="chat-form" class="chat-form" autocomplete="off">
+          <input id="chat-input" type="text" placeholder="Chat hoặc lệnh MAD: mad, m 5, i 454, up 1000000, boss, di theo, tan cong, bien hinh..." />
+          <button type="submit" class="chat-send">Gửi</button>
+        </form>
+      </div>
+
+      <!-- Mobile Touch Right -->
+      <div id="touch-right" class="touch-actions">
+        <button id="btn-touch-attack" type="button" class="touch-atk">Đánh</button>
+        <button id="btn-touch-interact" type="button" class="touch-act">E / Nhặt</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Unified Modal Overlay -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-shell">
+      <header class="modal-header">
+        <h2 id="modal-title">Bảng điều khiển</h2>
+        <button id="modal-close" type="button" class="modal-close" aria-label="Đóng">✕</button>
+      </header>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="./js/assets.js"></script>
+  <script src="./js/state.js"></script>
+  <script src="./js/world.js"></script>
+  <script src="./js/systems.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>
